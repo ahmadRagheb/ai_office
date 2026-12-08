@@ -1,0 +1,86 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"aio-h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>AI Office</b></span>\", \"col\": 12}}, {\"id\": \"aio-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Office\", \"col\": 3}}, {\"id\": \"aio-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Approvals\", \"col\": 3}}, {\"id\": \"aio-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"AI Agents\", \"col\": 3}}, {\"id\": \"aio-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Agent Tasks\", \"col\": 3}}, {\"id\": \"aio-s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Skills\", \"col\": 3}}, {\"id\": \"aio-s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Policies\", \"col\": 3}}, {\"id\": \"aio-s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}]",
+ "creation": "2026-12-08 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "users",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "AI Office",
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Office",
+ "name": "AI Office",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "label": "Office",
+   "type": "Page",
+   "link_to": "ai-office-3d",
+   "color": "Blue",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "Approvals",
+   "type": "DocType",
+   "link_to": "Agent Approval Request",
+   "color": "Orange",
+   "doc_view": "List",
+   "stats_filter": "[[\"Agent Approval Request\",\"approver\",\"=\",frappe.session.user],[\"Agent Approval Request\",\"status\",\"=\",\"Pending\"]]",
+   "format": "{} Pending for me",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "AI Agents",
+   "type": "DocType",
+   "link_to": "AI Agent",
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "Agent Tasks",
+   "type": "DocType",
+   "link_to": "Agent Task",
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "Skills",
+   "type": "DocType",
+   "link_to": "AI Agent Skill",
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "Policies",
+   "type": "DocType",
+   "link_to": "Agent Policy",
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut"
+  },
+  {
+   "label": "Settings",
+   "type": "DocType",
+   "link_to": "AI Office Settings",
+   "color": "Grey",
+   "doctype": "Workspace Shortcut"
+  }
+ ],
+ "title": "AI Office"
+}

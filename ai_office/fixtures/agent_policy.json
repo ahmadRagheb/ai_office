@@ -1,0 +1,242 @@
+[
+ {
+  "doctype": "Agent Policy",
+  "name": "Read Only",
+  "policy_name": "Read Only",
+  "description": "Can read and print what its user may read. Cannot create or change anything.",
+  "rules": [
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "read",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "create",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "write",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "submit",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "cancel",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "amend",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "delete",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "email",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "print",
+    "mode": "Allow"
+   }
+  ]
+ },
+ {
+  "doctype": "Agent Policy",
+  "name": "Drafts Only",
+  "policy_name": "Drafts Only",
+  "description": "Can read, create and edit drafts. Cannot submit, cancel, amend, email or delete.",
+  "rules": [
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "read",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "create",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "write",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "submit",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "cancel",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "amend",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "delete",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "email",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "print",
+    "mode": "Allow"
+   }
+  ]
+ },
+ {
+  "doctype": "Agent Policy",
+  "name": "Standard",
+  "policy_name": "Standard",
+  "description": "Reads and drafts freely; submit, cancel, amend and email need a human's approval; delete is blocked.",
+  "rules": [
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "read",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "create",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "write",
+    "mode": "Allow"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "submit",
+    "mode": "Needs Approval"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "cancel",
+    "mode": "Needs Approval"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "amend",
+    "mode": "Needs Approval"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "delete",
+    "mode": "Block"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "email",
+    "mode": "Needs Approval"
+   },
+   {
+    "doctype": "Agent Policy Rule",
+    "parentfield": "rules",
+    "parenttype": "Agent Policy",
+    "doctype_name": "*",
+    "action": "print",
+    "mode": "Allow"
+   }
+  ]
+ }
+]

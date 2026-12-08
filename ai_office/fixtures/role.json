@@ -1,0 +1,11 @@
+[
+ {
+  "doctype": "Role",
+  "name": "AI Agent",
+  "role_name": "AI Agent",
+  "desk_access": 1,
+  "is_custom": 0,
+  "disabled": 0,
+  "two_factor_auth": 0
+ }
+]

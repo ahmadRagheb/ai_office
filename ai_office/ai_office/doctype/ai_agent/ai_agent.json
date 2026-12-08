@@ -1,0 +1,266 @@
+{
+ "actions": [],
+ "autoname": "field:agent_name",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "agent_name",
+  "agent_type",
+  "job_title",
+  "department",
+  "role_kind",
+  "col_1",
+  "status",
+  "twin_of",
+  "agent_user",
+  "manager",
+  "policy",
+  "sec_roles",
+  "roles",
+  "sec_job",
+  "instructions",
+  "skills",
+  "schedule",
+  "event_triggers",
+  "sec_channels",
+  "desk_chat",
+  "email",
+  "whatsapp",
+  "col_2",
+  "monthly_token_budget",
+  "tokens_used_this_month",
+  "tokens_month",
+  "last_owner_call",
+  "sec_office",
+  "color",
+  "desk_number"
+ ],
+ "fields": [
+  {
+   "fieldname": "agent_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Agent Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "agent_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Agent Type",
+   "options": "Twin\nIndependent",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Title"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "default": "Specialist",
+   "fieldname": "role_kind",
+   "fieldtype": "Select",
+   "label": "Role Kind",
+   "options": "Specialist\nGeneral Manager\nOffice Manager\nTrainer\nAssistant",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nPaused\nDisabled",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.agent_type==\"Twin\"",
+   "fieldname": "twin_of",
+   "fieldtype": "Link",
+   "label": "Twin Of",
+   "mandatory_depends_on": "eval:doc.agent_type==\"Twin\"",
+   "options": "User",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "agent_user",
+   "fieldtype": "Link",
+   "label": "Agent User",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "manager",
+   "fieldtype": "Link",
+   "label": "Manager",
+   "options": "User"
+  },
+  {
+   "fieldname": "policy",
+   "fieldtype": "Link",
+   "label": "Policy",
+   "options": "Agent Policy",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.agent_type==\"Independent\"",
+   "fieldname": "sec_roles",
+   "fieldtype": "Section Break",
+   "label": "Roles"
+  },
+  {
+   "description": "Roles given to this agent's own User (Independent agents only). The Agent Policy still applies on top.",
+   "fieldname": "roles",
+   "fieldtype": "Table",
+   "label": "Roles",
+   "options": "AI Agent Role"
+  },
+  {
+   "fieldname": "sec_job",
+   "fieldtype": "Section Break",
+   "label": "Job"
+  },
+  {
+   "description": "The job description, in plain language",
+   "fieldname": "instructions",
+   "fieldtype": "Long Text",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "skills",
+   "fieldtype": "Table MultiSelect",
+   "label": "Skills",
+   "options": "AI Agent Skill Link"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Table",
+   "label": "Schedule",
+   "options": "AI Agent Schedule"
+  },
+  {
+   "description": "Optional: start a task when documents are created, submitted or cancelled.",
+   "fieldname": "event_triggers",
+   "fieldtype": "Table",
+   "label": "Event Triggers",
+   "options": "AI Agent Event Trigger"
+  },
+  {
+   "fieldname": "sec_channels",
+   "fieldtype": "Section Break",
+   "label": "Channels and budget"
+  },
+  {
+   "default": "1",
+   "fieldname": "desk_chat",
+   "fieldtype": "Check",
+   "label": "Desk Chat"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Check",
+   "label": "Email"
+  },
+  {
+   "fieldname": "whatsapp",
+   "fieldtype": "Check",
+   "label": "WhatsApp"
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1000000",
+   "fieldname": "monthly_token_budget",
+   "fieldtype": "Int",
+   "label": "Monthly Token Budget"
+  },
+  {
+   "fieldname": "tokens_used_this_month",
+   "fieldtype": "Int",
+   "label": "Tokens Used This Month",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tokens_month",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Tokens Month",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_owner_call",
+   "fieldtype": "Datetime",
+   "hidden": 1,
+   "label": "Last Owner Call",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_office",
+   "fieldtype": "Section Break",
+   "label": "3D Office"
+  },
+  {
+   "default": "#4f7cff",
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
+  },
+  {
+   "fieldname": "desk_number",
+   "fieldtype": "Int",
+   "label": "Desk Number"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Office",
+ "name": "AI Agent",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Desk User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "agent_name",
+ "track_changes": 1
+}

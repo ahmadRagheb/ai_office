@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "anthropic_api_key",
+  "default_model",
+  "max_steps_per_run",
+  "col_1",
+  "office_timezone",
+  "sleep_from",
+  "sleep_to",
+  "owner_user",
+  "agent_email_domain",
+  "sec_blocked",
+  "blocked_doctypes"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "anthropic_api_key",
+   "fieldtype": "Password",
+   "label": "Anthropic API Key"
+  },
+  {
+   "description": "Claude model ID, e.g. the current Sonnet model",
+   "fieldname": "default_model",
+   "fieldtype": "Data",
+   "label": "Default Model"
+  },
+  {
+   "default": "15",
+   "description": "Tool calls allowed in one run",
+   "fieldname": "max_steps_per_run",
+   "fieldtype": "Int",
+   "label": "Max Steps Per Run"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "office_timezone",
+   "fieldtype": "Data",
+   "label": "Office Timezone"
+  },
+  {
+   "default": "22:00:00",
+   "fieldname": "sleep_from",
+   "fieldtype": "Time",
+   "label": "Sleep From"
+  },
+  {
+   "default": "06:00:00",
+   "fieldname": "sleep_to",
+   "fieldtype": "Time",
+   "label": "Sleep To"
+  },
+  {
+   "description": "The person the General Manager agent reports to",
+   "fieldname": "owner_user",
+   "fieldtype": "Link",
+   "label": "Owner",
+   "options": "User"
+  },
+  {
+   "description": "Domain for Independent agent users, e.g. <code>company.com</code> \u2192 <code>ai.noor@company.com</code>",
+   "fieldname": "agent_email_domain",
+   "fieldtype": "Data",
+   "label": "Agent Email Domain"
+  },
+  {
+   "fieldname": "sec_blocked",
+   "fieldtype": "Section Break",
+   "label": "Blocked DocTypes"
+  },
+  {
+   "description": "No agent may ever read or write these, whatever its roles.",
+   "fieldname": "blocked_doctypes",
+   "fieldtype": "Table",
+   "label": "Blocked DocTypes",
+   "options": "AI Blocked DocType"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Office",
+ "name": "AI Office Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

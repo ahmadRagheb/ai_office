@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "task_title",
+  "prompt",
+  "cron",
+  "place",
+  "expected_minutes",
+  "last_run_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "task_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Task Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "prompt",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Prompt",
+   "reqd": 1
+  },
+  {
+   "description": "Cron format, e.g. <code>0 9 * * 1-5</code>",
+   "fieldname": "cron",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Cron",
+   "reqd": 1
+  },
+  {
+   "default": "Desk",
+   "fieldname": "place",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Place",
+   "options": "Desk\nMeeting\nLibrary"
+  },
+  {
+   "default": "10",
+   "fieldname": "expected_minutes",
+   "fieldtype": "Int",
+   "label": "Expected Minutes"
+  },
+  {
+   "fieldname": "last_run_at",
+   "fieldtype": "Datetime",
+   "label": "Last Run At",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Office",
+ "name": "AI Agent Schedule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

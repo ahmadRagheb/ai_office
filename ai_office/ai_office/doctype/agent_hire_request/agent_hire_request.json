@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "proposed_name",
+  "job_title",
+  "agent_type",
+  "twin_of",
+  "proposed_policy",
+  "proposed_by_agent",
+  "col_1",
+  "status",
+  "created_agent",
+  "approval_request",
+  "sec_2",
+  "proposed_roles",
+  "instructions",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "proposed_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Proposed Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Title"
+  },
+  {
+   "default": "Independent",
+   "fieldname": "agent_type",
+   "fieldtype": "Select",
+   "label": "Agent Type",
+   "options": "Independent\nTwin",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.agent_type==\"Twin\"",
+   "fieldname": "twin_of",
+   "fieldtype": "Link",
+   "label": "Twin Of",
+   "options": "User"
+  },
+  {
+   "fieldname": "proposed_policy",
+   "fieldtype": "Link",
+   "label": "Proposed Policy",
+   "options": "Agent Policy",
+   "reqd": 1
+  },
+  {
+   "fieldname": "proposed_by_agent",
+   "fieldtype": "Link",
+   "label": "Proposed By Agent",
+   "options": "AI Agent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nApproved\nRejected"
+  },
+  {
+   "fieldname": "created_agent",
+   "fieldtype": "Link",
+   "label": "Created Agent",
+   "options": "AI Agent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_request",
+   "fieldtype": "Link",
+   "label": "Approval Request",
+   "options": "Agent Approval Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "proposed_roles",
+   "fieldtype": "Table",
+   "label": "Proposed Roles",
+   "options": "AI Agent Role"
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Long Text",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Office",
+ "name": "Agent Hire Request",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "proposed_name",
+ "track_changes": 1
+}

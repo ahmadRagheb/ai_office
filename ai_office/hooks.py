@@ -279,3 +279,59 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# ---------------------------------------------------------------------------
+# AI Office
+# ---------------------------------------------------------------------------
+
+required_apps = ["erpnext"]
+
+app_include_js = ["ai_office_desk.bundle.js"]
+
+after_install = "ai_office.install.after_install"
+
+fixtures = [
+	{"dt": "Role", "filters": [["name", "=", "AI Agent"]]},
+	{"dt": "Agent Policy", "filters": [["name", "in", ["Read Only", "Drafts Only", "Standard"]]]},
+]
+
+# Independent agent users can never log in or make requests.
+on_login = "ai_office.auth.block_agent_login"
+on_session_creation = "ai_office.auth.block_agent_login"
+before_request = ["ai_office.auth.block_agent_requests"]
+
+has_permission = {
+	"AI Agent": "ai_office.ai_office.doctype.ai_agent.ai_agent.has_permission",
+	"Agent Approval Request": "ai_office.ai_office.doctype.agent_approval_request.agent_approval_request.has_permission",
+	"Agent Task": "ai_office.permissions.task_has_permission",
+	"Agent Chat Message": "ai_office.permissions.chat_has_permission",
+}
+
+permission_query_conditions = {
+	"AI Agent": "ai_office.ai_office.doctype.ai_agent.ai_agent.get_permission_query_conditions",
+	"Agent Approval Request": "ai_office.ai_office.doctype.agent_approval_request.agent_approval_request.get_permission_query_conditions",
+	"Agent Task": "ai_office.permissions.task_query_conditions",
+	"Agent Chat Message": "ai_office.permissions.chat_query_conditions",
+}
+
+scheduler_events = {
+	"cron": {
+		"*/5 * * * *": ["ai_office.runtime.scheduler.tick"],
+		# General Manager's all-staff failure check (server timezone).
+		"30 21 * * *": ["ai_office.runtime.special.gm_nightly_failure_check"],
+	},
+	"hourly": ["ai_office.runtime.special.gm_hourly"],
+	"weekly": ["ai_office.runtime.special.trainer_weekly"],
+}
+
+doc_events = {
+	"*": {
+		"after_insert": "ai_office.runtime.events.handle",
+		"on_submit": "ai_office.runtime.events.handle",
+		"on_cancel": "ai_office.runtime.events.handle",
+	},
+	"AI Agent": {
+		"on_update": "ai_office.runtime.events.clear_cache",
+		"on_trash": "ai_office.runtime.events.clear_cache",
+	},
+}
