@@ -272,7 +272,7 @@ export class OfficeScene {
 			else if (a.state === "paused") bubble = __("Paused");
 			else if (a.current_task) {
 				const t = a.current_task.title || "";
-				bubble = (a.current_task.status === "Waiting Approval" ? "⏳ " : "") + (t.length > 42 ? t.slice(0, 40) + "…" : t);
+				bubble = (a.current_task.status === "Waiting Approval" ? "⏳ " : "") + (t.length > 28 ? t.slice(0, 26) + "…" : t);
 			}
 			c.bubbleDiv.textContent = bubble;
 			c.bubbleDiv.parentElement.style.display = bubble ? "" : "none";

@@ -306,3 +306,19 @@ class TestPhase2GateTools(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("Role", "Evil"))
 		with self.assertRaises(frappe.PermissionError):
 			approvals.execute_payload({"action": "create", "doctype": "Role", "values": {"role_name": "Evil"}}, BOSS)
+
+	def test_filters_are_validated_in_every_form(self):
+		ctx = self.ctx(self.clerk_twin)
+		self.make_draft(self.clerk_twin, amount=5)
+		for bad in (
+			'[["Has Role", "role", "=", "System Manager"]]',  # JSON string reaching a blocked doctype
+			[["User", "name", "=", "Administrator"]],  # not a child table
+			{"`tabUser`.name": "x"},  # dict key that is not a plain field
+			[["secret", "=", "x"]],  # password field
+			"not json",
+			42,
+		):
+			with self.assertRaises(GateRefused, msg=repr(bad)):
+				tools.search_docs(ctx, TEST_DT, filters=bad)
+		self.assertEqual(tools.search_docs(ctx, TEST_DT, filters='{"amount": 5}')["count"], 1)
+		self.assertEqual(tools.search_docs(ctx, TEST_DT, filters=[["amount", "=", 5]])["count"], 1)

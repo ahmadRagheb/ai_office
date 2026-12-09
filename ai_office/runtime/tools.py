@@ -84,13 +84,41 @@ def _valid_fields(doctype: str, fields) -> list[str]:
 	return out
 
 
+def _check_field(doctype: str, fieldname) -> None:
+	if not isinstance(fieldname, str) or not _FIELDNAME.match(fieldname):
+		raise GateRefused(_("Invalid filter field {0!r}").format(fieldname))
+	if fieldname in _password_fields(frappe.get_meta(doctype)):
+		raise GateRefused(_("Cannot filter on password fields."))
+
+
 def _check_filters(doctype: str, filters):
-	"""Reject filters that reach into blocked doctypes (e.g. [child_doctype, field, op, value])."""
-	if isinstance(filters, list):
-		for f in filters:
-			if isinstance(f, list | tuple) and len(f) == 4 and f[0] != doctype and gate.is_blocked(f[0]):
-				raise GateRefused(_("{0} is off-limits to AI agents.").format(f[0]))
-	return filters or {}
+	"""Normalise and validate filters: plain field names only; nothing that reaches into blocked doctypes."""
+	if filters in (None, "", [], {}):
+		return {}
+	if isinstance(filters, str):
+		try:
+			filters = json.loads(filters)
+		except ValueError:
+			raise GateRefused(_("filters must be an object or a list"))
+	if isinstance(filters, dict):
+		for key in filters:
+			_check_field(doctype, key)
+		return filters
+	if not isinstance(filters, list):
+		raise GateRefused(_("filters must be an object or a list"))
+	for f in filters:
+		if not isinstance(f, list | tuple) or len(f) not in (3, 4):
+			raise GateRefused(_("Each filter must be [field, operator, value] or [doctype, field, operator, value]"))
+		target, field = (doctype, f[0]) if len(f) == 3 else (f[0], f[1])
+		if not isinstance(target, str) or not frappe.db.exists("DocType", target):
+			raise GateRefused(_("Unknown DocType in filter: {0!r}").format(target))
+		if target != doctype:
+			if gate.is_blocked(target):
+				raise GateRefused(_("{0} is off-limits to AI agents.").format(target))
+			if target not in {df.options for df in frappe.get_meta(doctype).get_table_fields()}:
+				raise GateRefused(_("{0} is not a child table of {1}").format(target, doctype))
+		_check_field(target, field)
+	return filters
 
 
 def _load(doctype: str, name: str):

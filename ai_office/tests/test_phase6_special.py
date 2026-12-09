@@ -6,6 +6,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from ai_office.runtime import approvals, gate, special, tools
+from ai_office.runtime.gate import GateRefused
 from ai_office.runtime.identity import AI_AGENT_ROLE, as_user
 from ai_office.runtime.prompts import build_system_prompt
 from ai_office.runtime.tools import ToolContext
@@ -200,3 +201,25 @@ class TestPhase6Special(IntegrationTestCase):
 		self.assertEqual(row["summary"], "(private)")
 		self.assertEqual(row["approver"], CLERK)  # still chaseable
 		self.assertNotIn("salary", str(data))
+
+	def test_skill_cannot_change_after_proposal(self):
+		out = special.propose_skill(self.ctx(self.trainer), "AIO Frozen", "d", "original text")
+		# The Trainer can't rewrite it while it waits…
+		with self.assertRaises(GateRefused):
+			special.propose_skill(self.ctx(self.trainer), "AIO Frozen", "d", "sneaky text")
+		# …and if anyone edits it, approval refuses.
+		frappe.db.set_value("AI Agent Skill", out["skill"], "instructions", "edited after review")
+		with as_user(BOSS):
+			with self.assertRaises(frappe.ValidationError):
+				approvals.decide(out["approval_request"], "Approved")
+
+	def test_trainer_sees_only_its_teams_chat_questions(self):
+		other_team = make_agent("Other Team P6", roles=["Sales User"], manager=CLERK)
+		same_team = make_agent("Same Team P6", roles=["Sales User"], manager=BOSS)
+		for agent, text in ((other_team, "other team question"), (same_team, "same team question")):
+			frappe.get_doc(
+				{"doctype": "Agent Chat Message", "agent": agent.name, "user": CLERK, "direction": "in", "content": text}
+			).insert()
+		data = str(special.review_material(self.ctx(self.trainer)))
+		self.assertIn("same team question", data)
+		self.assertNotIn("other team question", data)

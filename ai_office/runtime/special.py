@@ -246,7 +246,13 @@ def review_material(ctx, days=7):
 	days = max(1, min(cint(days) or 7, 31))
 	since = add_days(nowdate(), -days)
 	failed = _task_rows({"status": "Failed", "creation": [">=", since]}, limit=100)
-	independents = frappe.get_all("AI Agent", {"agent_type": "Independent"}, pluck="name")
+	# Only questions asked to Independent agents of the Trainer's own team (same manager); never Twins.
+	team = (
+		frappe.get_all("AI Agent", {"agent_type": "Independent", "manager": ctx.agent.manager}, pluck="name")
+		if ctx.agent.manager
+		else []
+	)
+	independents = [a for a in team if a != ctx.agent.name]
 	questions = []
 	if independents:
 		questions = frappe.get_all(
@@ -271,6 +277,13 @@ def propose_skill(ctx, skill_name, description, instructions, reason=None):
 		existing = frappe.get_doc("AI Agent Skill", skill_name)
 		if existing.status == "Approved":
 			raise GateRefused(_("Skill {0} is already approved; propose a new name for an improved version.").format(skill_name))
+		if existing.created_by_agent != ctx.agent.name:
+			raise GateRefused(_("Skill {0} was written by someone else; propose a new name.").format(skill_name))
+		if frappe.db.exists(
+			"Agent Approval Request",
+			{"requested_action": "skill", "reference_name": existing.name, "status": "Pending"},
+		):
+			raise GateRefused(_("Skill {0} is waiting for a decision; it cannot change until then.").format(skill_name))
 		skill = existing
 		skill.description, skill.instructions = description, instructions
 	else:
@@ -290,7 +303,7 @@ def propose_skill(ctx, skill_name, description, instructions, reason=None):
 		ctx.agent,
 		"skill",
 		_("{0} proposes the skill '{1}'").format(ctx.agent.agent_name, skill_name) + (f": {reason}" if reason else ""),
-		{"skill": skill.name},
+		{"skill": skill.name, "content_hash": _skill_hash(skill)},
 		reference_doctype="AI Agent Skill",
 		reference_name=skill.name,
 		task=ctx.task,
@@ -300,10 +313,20 @@ def propose_skill(ctx, skill_name, description, instructions, reason=None):
 	return {"status": "waiting_for_approval", "skill": skill.name, "approval_request": req.name}
 
 
+def _skill_hash(skill) -> str:
+	import hashlib
+
+	text = json.dumps([skill.skill_name, skill.description or "", skill.instructions or ""])
+	return hashlib.sha256(text.encode()).hexdigest()
+
+
 def _approve_skill(req, payload, user):
 	if "System Manager" not in frappe.get_roles(user):
 		frappe.throw(_("Only a System Manager can approve a skill."), frappe.PermissionError)
 	skill = frappe.get_doc("AI Agent Skill", payload["skill"])
+	# Approve exactly the text that was proposed for review, nothing edited since.
+	if _skill_hash(skill) != payload.get("content_hash"):
+		frappe.throw(_("Skill {0} changed after it was proposed. Review it again before approving.").format(skill.name))
 	skill.status = "Approved"
 	skill.save()
 	return {"skill": skill.name}
