@@ -65,6 +65,8 @@ bench build --app ai_office
 4. **Open the office** — *AI Office → Office*. Click a person to read their job, follow their tasks or chat with them.
 5. **Approve** — check *Approvals* (or *Waiting for you* in the office) and approve or reject what agents ask for.
 
+📘 **User manual:** a simple step-by-step guide with screenshots for everyday users — [docs/AI_Office_User_Manual.pdf](docs/AI_Office_User_Manual.pdf).
+
 ### Try the office with demo data
 
 Demo agents are Twins of existing users and make no Claude calls:
