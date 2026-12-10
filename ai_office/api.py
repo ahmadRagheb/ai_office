@@ -123,7 +123,7 @@ def office_state():
 		filters={"status": ["!=", "Disabled"]},
 		fields=[
 			"name", "agent_name", "agent_type", "job_title", "role_kind", "status",
-			"color", "desk_number", "twin_of", "manager",
+			"color", "desk_number", "twin_of", "manager", "department",
 		],
 		order_by="desk_number asc, agent_name asc",
 		limit=500,
@@ -186,6 +186,7 @@ def office_state():
 				"today": today.get(a.name, {}),
 				"roles": roles.get(a.name) if a.agent_type == "Independent" else None,
 				"twin_of": a.twin_of,
+				"department": a.department,
 				"can_chat": can_chat(a, user),
 			}
 		)
@@ -213,4 +214,192 @@ def office_state():
 		"approvals": approvals_for_me,
 		"feed": feed,
 		"is_system_manager": is_system_manager(user),
+		"layout": get_office_layout(),
 	}
+
+
+# ---------------------------------------------------------------------------
+# Office profile, design and meetings
+# ---------------------------------------------------------------------------
+
+
+@frappe.whitelist()
+def agent_profile(agent: str):
+	"""Everything the office's profile panel shows: job description and recent tasks."""
+	doc = frappe.get_doc("AI Agent", agent)
+	doc.check_permission("read")
+	# Agent Task permission hooks hide other people's Twin chats.
+	tasks = frappe.get_list(
+		"Agent Task",
+		filters={"agent": doc.name},
+		fields=["name", "title", "status", "source", "place", "creation", "result_summary"],
+		order_by="creation desc",
+		limit=30,
+	)
+	return {
+		"name": doc.name,
+		"agent_name": doc.agent_name,
+		"agent_type": doc.agent_type,
+		"job_title": doc.job_title,
+		"department": doc.department,
+		"role_kind": doc.role_kind,
+		"status": doc.status,
+		"twin_of": doc.twin_of,
+		"manager": doc.manager,
+		"policy": doc.policy,
+		"instructions": doc.instructions,
+		"skills": [r.skill for r in doc.skills],
+		"schedule": [{"title": r.task_title, "cron": r.cron} for r in doc.schedule],
+		"triggers": [{"doctype": r.document_type, "event": r.event} for r in doc.event_triggers],
+		"tasks": tasks,
+		"can_chat": can_chat(doc) and bool(doc.desk_chat),
+		"can_assign": is_system_manager() and doc.status == "Active",
+	}
+
+
+LAYOUT_FURNITURE = {
+	"desk", "plant", "sofa", "bookshelf", "coffee_bar", "armchair",
+	"rug", "lamp", "whiteboard", "water_cooler", "printer", "round_table",
+}
+LAYOUT_ROOM_KINDS = {"meeting", "manager", "library", "lounge", "rest", "open", "department"}
+LAYOUT_DOORS = {"top", "bottom", "left", "right"}
+_COLOR_RE = r"^#[0-9a-fA-F]{6}$"
+
+
+def get_office_layout():
+	raw = frappe.db.get_single_value("AI Office Settings", "office_layout")
+	if not raw:
+		return None
+	try:
+		return frappe.parse_json(raw)
+	except Exception:
+		return None
+
+
+def _num(v, lo=-60.0, hi=60.0):
+	from frappe.utils import flt
+
+	return max(lo, min(hi, round(flt(v), 2)))
+
+
+def _color(v, default=None):
+	import re
+
+	return v if isinstance(v, str) and re.match(_COLOR_RE, v) else default
+
+
+def _clean_layout(layout) -> dict:
+	"""Keep only known keys and sane values; the layout is drawn for every user."""
+	if isinstance(layout, str):
+		layout = frappe.parse_json(layout)
+	if not isinstance(layout, dict):
+		frappe.throw(_("Invalid office layout."))
+
+	rooms = []
+	for r in (layout.get("rooms") or [])[:40]:
+		if not isinstance(r, dict) or r.get("kind") not in LAYOUT_ROOM_KINDS:
+			continue
+		dept = r.get("department") or None
+		if dept and not frappe.db.exists("Department", dept):
+			dept = None
+		rooms.append(
+			{
+				"id": str(r.get("id") or frappe.generate_hash(length=8))[:20],
+				"kind": r["kind"],
+				"label": str(r.get("label") or "")[:60],
+				"department": dept,
+				"x": _num(r.get("x")),
+				"z": _num(r.get("z")),
+				"w": _num(r.get("w"), 3, 60),
+				"d": _num(r.get("d"), 3, 60),
+				"color": _color(r.get("color"), "#eeeeee"),
+				"walls": bool(r.get("walls")),
+				"door": r.get("door") if r.get("door") in LAYOUT_DOORS else "bottom",
+			}
+		)
+
+	furniture = []
+	for f in (layout.get("furniture") or [])[:400]:
+		if not isinstance(f, dict) or f.get("type") not in LAYOUT_FURNITURE:
+			continue
+		furniture.append(
+			{
+				"id": str(f.get("id") or frappe.generate_hash(length=8))[:20],
+				"type": f["type"],
+				"x": _num(f.get("x")),
+				"z": _num(f.get("z")),
+				"rot": _num(f.get("rot"), -7, 7),
+				"color": _color(f.get("color")),
+			}
+		)
+
+	lighting = layout.get("lighting")
+	return {
+		"version": 1,
+		"floor_color": _color(layout.get("floor_color"), "#d9cbb5"),
+		"wall_color": _color(layout.get("wall_color"), "#e9e6df"),
+		"lighting": lighting if lighting in ("auto", "day", "night") else "auto",
+		"rooms": rooms,
+		"furniture": furniture,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def save_office_layout(layout):
+	"""System Manager: save the office design (rooms, departments, furniture, colours)."""
+	if not is_system_manager():
+		frappe.throw(_("Only a System Manager can design the office."), frappe.PermissionError)
+	clean = _clean_layout(layout)
+	frappe.db.set_single_value("AI Office Settings", "office_layout", frappe.as_json(clean, indent=None))
+	frappe.publish_realtime("ai_office_agent_update", {"type": "layout"})
+	return clean
+
+
+@frappe.whitelist(methods=["POST"])
+def reset_office_layout():
+	if not is_system_manager():
+		frappe.throw(_("Only a System Manager can design the office."), frappe.PermissionError)
+	frappe.db.set_single_value("AI Office Settings", "office_layout", None)
+	frappe.publish_realtime("ai_office_agent_update", {"type": "layout"})
+
+
+@frappe.whitelist(methods=["POST"])
+def start_meeting(topic: str, agents):
+	"""System Manager: call agents to the meeting room. Each attendee gets a Meeting task on the topic."""
+	if not is_system_manager():
+		frappe.throw(_("Only a System Manager can call a meeting."), frappe.PermissionError)
+	topic = (topic or "").strip()
+	if not topic:
+		frappe.throw(_("Write the meeting topic."))
+	agents = frappe.parse_json(agents) if isinstance(agents, str) else agents
+	agents = [a for a in dict.fromkeys(agents or []) if isinstance(a, str)][:12]
+	if not agents:
+		frappe.throw(_("Choose at least one attendee."))
+
+	docs = [frappe.get_doc("AI Agent", a) for a in agents]
+	inactive = [d.agent_name for d in docs if d.status != "Active"]
+	if inactive:
+		frappe.throw(_("Not active: {0}").format(", ".join(inactive)))
+
+	attendees = ", ".join(f"{d.agent_name} ({d.job_title or d.role_kind})" for d in docs)
+	user = frappe.session.user  # read before switching to the runtime user
+	caller = frappe.utils.get_fullname(user)
+	tasks = []
+	with _runtime_bookkeeping():
+		for d in docs:
+			prompt = _(
+				"Meeting called by {0}.\nTopic: {1}\nAttendees: {2}\n\n"
+				"From your own job's point of view, give your input on this topic: the facts you can find in the system, "
+				"the risks you see, and the concrete next steps you will own. Keep it short and practical."
+			).format(caller, topic, attendees)
+			tasks.append(
+				runner.create_task(
+					d.name,
+					prompt,
+					title=_("Meeting: {0}").format(topic)[:140],
+					source="Manager",
+					place="Meeting",
+					requested_by=user,
+				)
+			)
+	return {"tasks": tasks}
